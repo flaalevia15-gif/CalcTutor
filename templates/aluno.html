@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalcTutor para Fatecanos</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css') }}">
+    
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)'], ['$', '$']],
+                displayMath: [['\\[', '\\]'], ['$$', '$$']],
+                processEscapes: true
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body { display: grid; grid-template-columns: 260px 1fr 300px; height: 100vh; background-color: #F3F4F6; color: #1F2937; overflow: hidden; font-family: system-ui, -apple-system, sans-serif; }
+        .sidebar-left { background-color: #1E3A8A; color: #FFFFFF; display: flex; flex-direction: column; padding: 20px; justify-content: space-between; }
+        .brand { font-size: 20px; font-weight: 700; text-align: center; padding-bottom: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .menu-nav { margin-top: 30px; display: flex; flex-direction: column; gap: 12px; flex-grow: 1; }
+        .menu-item { display: flex; align-items: center; padding: 12px 15px; color: rgba(255, 255, 255, 0.8); text-decoration: none; border-radius: 8px; font-weight: 500; }
+        .menu-item.active { background-color: #3B82F6; color: #FFFFFF; }
+        .user-profile { display: flex; align-items: center; gap: 12px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+        .user-avatar { width: 45px; height: 45px; border-radius: 50%; border: 2px solid #3B82F6; }
+        
+        .chat-area { display: flex; flex-direction: column; background-color: #FFFFFF; height: 100vh; }
+        .chat-header { padding: 20px; border-bottom: 1px solid #E5E7EB; display: flex; align-items: center; gap: 15px; }
+        .avatar-robo { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; }
+        .chat-header h1 { font-size: 18px; font-weight: 600; color: #1E3A8A; }
+        .chat-header p { font-size: 13px; color: #6B7280; }
+        
+        .chat-history { flex: 1; padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; background-color: #F9FAFB; }
+        .message-row { display: flex; width: 100%; }
+        .message-row.user { justify-content: flex-end; }
+        .message-row.tutor { justify-content: flex-start; }
+        .message-box { max-width: 75%; padding: 14px 18px; border-radius: 12px; font-size: 14px; line-height: 1.5; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        .message-row.user .message-box { background-color: #3B82F6; color: #FFFFFF; border-bottom-right-radius: 2px; }
+        .message-row.tutor .message-box { background-color: #FFFFFF; color: #1F2937; border-top-left-radius: 2px; border: 1px solid #E5E7EB; white-space: pre-line; }
+        
+        .chat-input-container { padding: 20px; background-color: #FFFFFF; border-top: 1px solid #E5E7EB; }
+        .input-wrapper { display: flex; background-color: #F3F4F6; border-radius: 10px; padding: 8px 12px; align-items: center; }
+        #mensagem-input { flex: 1; border: none; background: transparent; padding: 10px; font-size: 14px; outline: none; }
+        #btn-enviar { background-color: #10B981; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 500; cursor: pointer; }
+        
+        .sidebar-right { background-color: #FFFFFF; border-left: 1px solid #E5E7EB; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+        .sidebar-right h2 { font-size: 16px; font-weight: 600; color: #1E3A8A; }
+        .topics-list { display: flex; flex-direction: column; gap: 12px; }
+        .topic-card { padding: 12px 16px; background-color: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+        .topic-card:hover { background-color: #EFF6FF; border-color: #3B82F6; color: #1E40AF; }
+        
+        .btn-opcao { display: block; width: fit-content; background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E40AF; padding: 8px 14px; border-radius: 6px; margin-top: 8px; cursor: pointer; font-size: 13px; font-weight: 500; }
+        .btn-opcao:hover { background: #3B82F6; color: white; border-color: #3B82F6; }
+    </style>
+</head>
+<body class="tex2jax_process">
+
+    <div class="sidebar-left">
+        <div>
+            <div class="brand">CalcTutor</div>
+            <div class="menu-nav">
+                <a href="#" class="menu-item active">💬 Chat do Aluno</a>
+                <a href="/sair" class="menu-item" style="color: #FCA5A5;">🚪 Fechar Painel</a>
+            </div>
+        </div>
+        <div class="user-profile">
+            <div class="user-avatar" style="background: #3B82F6; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                {{ usuario.nome[0] }}
+            </div>
+            <div>
+                <p style="font-size: 14px; font-weight: 500;">{{ usuario.nome }}</p>
+                <p style="font-size: 11px; color: rgba(255,255,255,0.6)">{{ usuario.curso }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-area">
+        <div class="chat-header">
+            <img src="{{ url_for('static', filename='img/avatar.png') }}" class="avatar-robo" alt="CalcTutor">
+            <div>
+                <h1>Assistente Virtual de Cálculo</h1>
+                <p>Suporte individual inteligente com renderização matemática ativa</p>
+            </div>
+        </div>
+        
+        <div class="chat-history" id="chat-history">
+            <div class="message-row tutor">
+                <div class="message-box">
+                    Olá, {{ usuario.nome }}! Seja bem-vindo(a) ao CalcTutor. Escolha um dos tópicos ou continue digitando sua dúvida na barra abaixo:
+                    <button class="btn-opcao" onclick="selecionarTopico(1)">📉 Limites e Continuidade</button>
+                    <button class="btn-opcao" onclick="selecionarTopico(2)">⚡ Derivadas Fundamentais</button>
+                    <button class="btn-opcao" onclick="selecionarTopico(3)">🔍 Integrais Práticas</button>
+                </div>
+            </div>
+
+            {% for conversa in historico %}
+                <div class="message-row user">
+                    <div class="message-box">{{ conversa.pergunta }}</div>
+                </div>
+                <div class="message-row tutor">
+                    <div class="message-box">{{ conversa.resposta }}</div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="chat-input-container">
+            <div class="input-wrapper">
+                <input type="text" id="mensagem-input" placeholder="Digite sua dúvida aqui (ex: Me explica a Regra da Cadeia?)....">
+                <button id="btn-enviar" onclick="enviarMensagem()">Enviar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar-right">
+        <h2>Tópicos Principais</h2>
+        <div class="topics-list">
+            <div class="topic-card" onclick="definirSugestao('O que é o conceito de Limite?')">📉 Limites e Continuidade</div>
+            <div class="topic-card" onclick="definirSugestao('Como funciona a Regra da Cadeia em Derivadas?')">⚡ Derivadas Fundamentais</div>
+            <div class="topic-card" onclick="definirSugestao('Como aplicar o Teorema de Lagrange?')">📐 Teorema de Lagrange</div>
+            <div class="topic-card" onclick="definirSugestao('O que é um Gradiente e uma Derivada Parcial?')">🗺️ Gradientes e Parciais</div>
+            <div class="topic-card" onclick="definirSugestao('Como resolver uma Integral por Substituição?')">🔍 Integrais Práticas</div>
+            <div class="topic-card" onclick="definirSugestao('Como o cálculo é aplicado em Machine Learning e Dados?')">🤖 Cálculo para Ciência de Dados</div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js') }}"></script>
+    <script>
+        // Dispara o MathJax para processar as equações matemáticas do histórico assim que carregar a tela
+        document.addEventListener("DOMContentLoaded", function() {
+            if (window.MathJax) {
+                window.MathJax.typesetPromise();
+            }
+        });
+    </script>
+</body>
+</html>

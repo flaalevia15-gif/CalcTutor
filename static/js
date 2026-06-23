@@ -1,0 +1,129 @@
+// static/js/chat.js
+
+function enviarMensagem() {
+    const input = document.getElementById('mensagem-input');
+    const texto = input.value.trim();
+    if (!texto) return;
+
+    const historico = document.getElementById('chat-history');
+    
+    // Renderiza a pergunta do Aluno
+    historico.innerHTML += `
+        <div class="message-row user">
+            <div class="message-box">${texto}</div>
+        </div>
+    `;
+    input.value = '';
+    historico.scrollTop = historico.scrollHeight;
+
+    // Cria balão de carregamento visual temporário
+    const idTemp = 'loading-' + Date.now();
+    historico.innerHTML += `
+        <div class="message-row tutor" id="${idTemp}">
+            <div class="message-box" style="color: #6B7280;">CalcTutor está digitando o passo a passo...</div>
+        </div>
+    `;
+    historico.scrollTop = historico.scrollHeight;
+
+    // Comunicação com a API Flask
+    fetch('/enviar_mensagem', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mensagem: texto, aluno_id: 1 })
+    })
+    .then(res => res.json())
+    .then(dados => {
+        const elementoLoading = document.getElementById(idTemp);
+        if (elementoLoading) elementoLoading.remove();
+
+        if (dados.resposta) {
+            historico.innerHTML += `
+                <div class="message-row tutor">
+                    <div class="message-box">${dados.resposta}</div>
+                </div>
+            `;
+        } else {
+            historico.innerHTML += `
+                <div class="message-row tutor">
+                    <div class="message-box" style="color: #EF4444;">Erro: ${dados.erro}</div>
+                </div>
+            `;
+        }
+        
+        // Força o MathJax a traduzir as novas strings LaTeX recebidas no chat
+        if (window.MathJax) {
+            window.MathJax.typesetPromise();
+        }
+        
+        historico.scrollTop = historico.scrollHeight;
+    })
+    .catch(err => {
+        const elementoLoading = document.getElementById(idTemp);
+        if (elementoLoading) elementoLoading.remove();
+        
+        historico.innerHTML += `
+            <div class="message-row tutor">
+                <div class="message-box" style="color: #EF4444;">Erro na ligação ao servidor.</div>
+            </div>
+        `;
+        historico.scrollTop = historico.scrollHeight;
+    });
+}
+
+function definirSugestao(textoSugestao) {
+    const input = document.getElementById('mensagem-input');
+    input.value = textoSugestao;
+    input.focus();
+}
+
+function selecionarTopico(idTopico) {
+    const historico = document.getElementById('chat-history');
+    let nomeTopico = '';
+    let opcoesSub = '';
+    
+    if (idTopico === 1) {
+        nomeTopico = 'Limites e Continuidade';
+        opcoesSub = `
+            <button class="btn-opcao" onclick="definirSugestao('Me explique o conceito inicial de Limites Laterais')">1. Limites Laterais</button>
+            <button class="btn-opcao" onclick="definirSugestao('Como resolver indeterminações usando Regra de L\\'Hôpital?')">2. Regra de L'Hôpital</button>
+        `;
+    } else if (idTopico === 2) {
+        nomeTopico = 'Derivadas';
+        opcoesSub = `
+            <button class="btn-opcao" onclick="definirSugestao('Como funciona o passo a passo da Regra da Cadeia?')">1. Regra da Cadeia</button>
+            <button class="btn-opcao" onclick="definirSugestao('O que é um vetor Gradiente e uma Derivada Parcial?')">2. Gradiente e Derivadas Parciais</button>
+        `;
+    } else if (idTopico === 3) {
+        nomeTopico = 'Integrais';
+        opcoesSub = `
+            <button class="btn-opcao" onclick="definirSugestao('Como aplicar o método de Integração por Substituição?')">1. Integração por Substituição</button>
+            <button class="btn-opcao" onclick="definirSugestao('Como calcular a Área sob curvas?')">2. Área sob Curvas</button>
+        `;
+    }
+
+    historico.innerHTML += `
+        <div class="message-row user"><div class="message-box">Quero estudar: ${nomeTopico}</div></div>
+        <div class="message-row tutor">
+            <div class="message-box">
+                Excelente escolha! Qual desse subassuntos de **${nomeTopico}** você quer resolver o passo a passo agora?
+                ${opcoesSub}
+            </div>
+        </div>
+    `;
+    
+    if (window.MathJax) {
+        window.MathJax.typesetPromise();
+    }
+    historico.scrollTop = historico.scrollHeight;
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    const input = document.getElementById('mensagem-input');
+    if(input) {
+        input.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                enviarMensagem();
+            }
+        });
+    }
+});

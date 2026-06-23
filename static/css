@@ -1,0 +1,44 @@
+# database/mysql.py
+import mysql.connector
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+def obter_conexao():
+    """Cria e retorna uma conexão com o banco de dados MySQL."""
+    return mysql.connector.connect(
+        host=os.getenv("DB_HOST"),
+        user=os.getenv("DB_USER"),
+        password=os.getenv("DB_PASSWORD"),
+        database=os.getenv("DB_NAME")
+    )
+
+def salvar_conversa(aluno_id, pergunta, resposta):
+    """Salva o histórico de perguntas e respostas do chat."""
+    conexao = obter_conexao()
+    cursor = conexao.cursor()
+    query = "INSERT INTO conversas (aluno_id, pergunta, resposta) VALUES (%s, %s, %s)"
+    cursor.execute(query, (aluno_id, pergunta, resposta))
+    conexao.commit()
+    cursor.close()
+    conexao.close()
+
+def salvar_dificuldade(aluno_id, dados_ia):
+    """Salva os dados de classificação analítica gerados pela IA."""
+    conexao = obter_conexao()
+    cursor = conexao.cursor()
+    query = """
+        INSERT INTO dificuldades (aluno_id, assunto, subassunto, nivel_dificuldade, tipo_duvida) 
+        VALUES (%s, %s, %s, %s, %s)
+    """
+    cursor.execute(query, (
+        aluno_id,
+        dados_ia.get('assunto'),
+        dados_ia.get('subassunto'),
+        dados_ia.get('nivel_dificuldade'),
+        dados_ia.get('tipo_duvida')
+    ))
+    conexao.commit()
+    cursor.close()
+    conexao.close()

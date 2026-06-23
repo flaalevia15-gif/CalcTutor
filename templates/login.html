@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - CalcTutor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css') }}">
+    <style>
+        body { display: flex; align-items: center; justify-content: center; height: 100vh; background-color: #F3F4F6; }
+        .login-container { background-color: #FFFFFF; padding: 40px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); width: 100%; max-width: 400px; text-align: center; }
+        .brand { font-size: 28px; font-weight: 700; color: #1E3A8A; margin-bottom: 8px; }
+        .slogan { font-size: 12px; color: #6B7280; margin-bottom: 25px; }
+        .form-group { text-align: left; margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 6px; }
+        .form-group input, .form-group select { width: 100%; padding: 12px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 14px; outline: none; background-color: #F9FAFB; }
+        .form-group input:focus, .form-group select:focus { border-color: #3B82F6; background-color: #FFFFFF; }
+        .btn-login { width: 100%; background-color: #1E3A8A; color: white; border: none; padding: 14px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 10px; }
+        .erro-msg { background-color: #FEE2E2; color: #EF4444; padding: 10px; border-radius: 6px; font-size: 13px; margin-bottom: 15px; text-align: left; }
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+    <div class="brand">CalcTutor</div>
+    <div class="slogan">Aprendendo Cálculo passo a passo, sem medo das derivadas.</div>
+    
+    {% if erro %}
+        <div class="erro-msg">⚠️ {{ erro }}</div>
+    {% endif %}
+
+    {% if precisa_cadastro %}
+        <h3 style="font-size: 16px; color: #1E3A8A; margin-bottom: 15px; text-align: left;">Primeiro acesso detectado! Complete seus dados:</h3>
+        <form action="/completar_cadastro" method="POST">
+            <div class="form-group">
+                <label>Seu Nome Completo</label>
+                <input type="text" name="nome" placeholder="Digite seu nome" required>
+            </div>
+            <div class="form-group">
+                <label>Seu Curso da Fatec</label>
+                <select name="curso">
+                    <option value="Análise e Desenvolvimento de Sistemas">Análise e Desenvolvimento de Sistemas (ADS)</option>
+                    <option value="Ciência de Dados">Ciência de Dados (CD)</option>
+                    <option value="Gestão Empresarial">Gestão Empresarial</option>
+                    <option value="Logística">Logística</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-login" style="background-color: #10B981;">Concluir Cadastro e Entrar</button>
+        </form>
+    {% else %}
+        <form action="/autenticar" method="POST">
+            <div class="form-group">
+                <label for="perfil">Perfil de Acesso</label>
+                <select name="perfil" id="perfil">
+                    <option value="aluno">Estudante (Acesso/Cadastro)</option>
+                    <option value="professor">Professor / Monitor</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="email">E-mail Institucional</label>
+                <input type="email" name="email" id="email" placeholder="exemplo@fatec.sp.gov.br" required>
+            </div>
+            <div class="form-group">
+                <label for="senha">Senha de Acesso</label>
+                <input type="password" name="senha" id="senha" placeholder="Sua senha ou admin_123" required>
+            </div>
+            <button type="submit" class="btn-login">Entrar no Sistema</button>
+        </form>
+    {% endif %}
+</div>
+
+</body>
+</html>
